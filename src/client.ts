@@ -35,7 +35,7 @@ import type {
 import { constructWebhookEvent, verifyWebhookSignature } from "./webhooks";
 
 export const DEFAULT_BASE_URL = "https://api.ngesend.dev";
-export const SDK_VERSION = "0.1.0";
+export const SDK_VERSION = "0.1.1";
 
 export class NgesendError extends Error {
   readonly statusCode: number;
