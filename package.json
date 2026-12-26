@@ -1,0 +1,62 @@
+{
+  "name": "@ngesend/node",
+  "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Official Node.js, Edge, and TypeScript SDK for the ngesend transactional email API.",
+  "keywords": [
+    "ngesend",
+    "email",
+    "transactional-email",
+    "email-api",
+    "otp",
+    "nextjs",
+    "cloudflare-workers",
+    "typescript",
+    "sdk"
+  ],
+  "homepage": "https://ngesend.dev/docs",
+  "bugs": {
+    "url": "mailto:support@ngesend.dev"
+  },
+  "license": "MIT",
+  "author": "ngesend <support@ngesend.dev> (https://ngesend.dev)",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm build && node --test tests/*.test.mjs",
+    "prepublishOnly": "pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  }
+}
