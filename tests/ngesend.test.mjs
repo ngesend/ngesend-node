@@ -313,3 +313,28 @@ test("verifyWebhookSignature matches node:crypto HMAC-SHA256 across UTF-8, >64-b
     );
   }
 });
+
+test("custom fetch is not rebound to globalThis and timeoutMs works alongside options.signal", async () => {
+  const holder = {
+    tag: "custom-receiver",
+    async fetch(_url, init) {
+      assert.equal(this, holder);
+      return await new Promise((_resolve, reject) => {
+        init.signal?.addEventListener("abort", () => {
+          reject(init.signal.reason ?? new Error("aborted"));
+        });
+      });
+    },
+  };
+
+  const client = new Ngesend("ns_live_timeout", {
+    fetch: holder.fetch.bind(holder),
+    timeoutMs: 25,
+  });
+
+  const external = new AbortController();
+  const res = await client.emails.list({ signal: external.signal });
+  assert.equal(res.data, null);
+  assert.equal(res.error?.name, "timeout_error");
+  assert.equal(res.error?.statusCode, 0);
+});

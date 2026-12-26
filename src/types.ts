@@ -306,6 +306,8 @@ export interface WebhookEventData {
   to: string[];
   subject: string;
   status: EmailStatus;
+  health_score?: number;
+  reason?: string;
   [key: string]: unknown;
 }
 

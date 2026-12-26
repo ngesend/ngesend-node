@@ -180,7 +180,9 @@ export class Ngesend {
     }
 
     this.apiKey = resolvedKey;
-    this.fetchImpl = fetchCandidate.bind(globalThis);
+    this.fetchImpl = options?.fetch
+      ? fetchCandidate
+      : fetchCandidate.bind(globalThis);
     this.defaultHeaders = { ...(options?.headers ?? {}) };
     this.timeoutMs = options?.timeoutMs;
     this.throwOnError = options?.throwOnError ?? false;
@@ -222,11 +224,31 @@ export class Ngesend {
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     let controller: AbortController | undefined;
     let signal = options?.signal;
+    let cleanupAbortListener: (() => void) | undefined;
 
-    if (this.timeoutMs && this.timeoutMs > 0 && !signal) {
+    if (this.timeoutMs && this.timeoutMs > 0) {
       controller = new AbortController();
+      const externalSignal = signal;
+      if (externalSignal) {
+        if (externalSignal.aborted) {
+          controller.abort(externalSignal.reason);
+        } else {
+          const onAbort = () => controller?.abort(externalSignal.reason);
+          externalSignal.addEventListener("abort", onAbort, { once: true });
+          cleanupAbortListener = () =>
+            externalSignal.removeEventListener("abort", onAbort);
+        }
+      }
       signal = controller.signal;
-      timeoutId = setTimeout(() => controller?.abort(), this.timeoutMs);
+      timeoutId = setTimeout(
+        () =>
+          controller?.abort(
+            Object.assign(new Error(`Request timed out after ${this.timeoutMs}ms`), {
+              name: "TimeoutError",
+            }),
+          ),
+        this.timeoutMs,
+      );
     }
 
     try {
@@ -304,6 +326,9 @@ export class Ngesend {
     } finally {
       if (timeoutId !== undefined) {
         clearTimeout(timeoutId);
+      }
+      if (cleanupAbortListener) {
+        cleanupAbortListener();
       }
     }
   }
