@@ -17,8 +17,12 @@
     "sdk"
   ],
   "homepage": "https://ngesend.dev/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngesend/ngesend-node.git"
+  },
   "bugs": {
-    "url": "mailto:support@ngesend.dev"
+    "url": "https://github.com/ngesend/ngesend-node/issues"
   },
   "license": "MIT",
   "author": "ngesend <support@ngesend.dev> (https://ngesend.dev)",
